@@ -39,7 +39,7 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
         });
 
         for (const ball of missed) {
-          socket.emit('ball', { type: 'ball', seq: ball.seq, ...ball });
+          socket.emit('ball', { ...ball, type: 'ball' });
         }
       } catch (err) {
         console.error('[socket] missed-ball recovery error:', err);
