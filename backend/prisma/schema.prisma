@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users & Auth ───────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String
+  passwordHash  String
+  role          String    @default("fan")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  predictions        Prediction[]
+  chatMessages       ChatMessage[]
+  askHistory         AskHistory[]
+  leaderboardEntries LeaderboardEntry[]
+
+  @@index([email])
+}
+
+// ─── Teams & Players ────────────────────────────────────────────────────────
+
+model Team {
+  id        String   @id @default(uuid())
+  name      String
+  shortName String
+  color     String   @default("#1e40af")
+
+  homeMatches Match[]  @relation("HomeTeam")
+  awayMatches Match[]  @relation("AwayTeam")
+  players     Player[]
+  innings     Innings[]
+
+  @@unique([name])
+}
+
+model Player {
+  id     String @id @default(uuid())
+  name   String
+  teamId String
+  role   String @default("batsman")
+
+  team Team @relation(fields: [teamId], references: [id])
+
+  @@index([teamId])
+}
+
+// ─── Matches ────────────────────────────────────────────────────────────────
+
+model Match {
+  id           String    @id @default(uuid())
+  slug         String    @unique
+  title        String
+  status       String    @default("upcoming")
+  format       String    @default("T20")
+  totalOvers   Int       @default(20)
+  venue        String    @default("KrikBuzz Stadium")
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  homeTeamId   String
+  awayTeamId   String
+  homeTeam     Team      @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam     Team      @relation("AwayTeam", fields: [awayTeamId], references: [id])
+
+  currentInnings Int     @default(1)
+  winnerTeamId   String?
+  winMargin      String?
+
+  innings            Innings[]
+  deliveries         Delivery[]
+  predictions        Prediction[]
+  chatMessages       ChatMessage[]
+  askHistory         AskHistory[]
+  leaderboardEntries LeaderboardEntry[]
+
+  @@index([slug])
+  @@index([status])
+}
+
+// ─── Innings ────────────────────────────────────────────────────────────────
+
+model Innings {
+  id             String   @id @default(uuid())
+  matchId        String
+  inningsNumber  Int
+  battingTeamId  String
+  runs           Int      @default(0)
+  wickets        Int      @default(0)
+  overs          Int      @default(0)
+  balls          Int      @default(0)
+  extras         Int      @default(0)
+  status         String   @default("pending")
+  targetRuns     Int?
+
+  strikerName    String   @default("")
+  nonStrikerName String   @default("")
+  bowlerName     String   @default("")
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  match       Match @relation(fields: [matchId], references: [id])
+  battingTeam Team  @relation(fields: [battingTeamId], references: [id])
+
+  @@unique([matchId, inningsNumber])
+  @@index([matchId])
+}
+
+// ─── Deliveries ──────────────────────────────────────────────────────────────
+
+model Delivery {
+  id            String   @id @default(uuid())
+  matchId       String
+  seq           Int
+  inningsNumber Int
+  overNumber    Int
+  ballNumber    Int
+
+  runs          Int      @default(0)
+  extras        Int      @default(0)
+  extraType     String?
+  totalRuns     Int      @default(0)
+  isLegal       Boolean  @default(true)
+
+  isWicket       Boolean @default(false)
+  wicketType     String?
+  dismissedPlayer String?
+
+  batsmanName   String
+  bowlerName    String
+  commentary    String?
+
+  createdAt     DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id])
+
+  @@unique([matchId, seq])
+  @@index([matchId, inningsNumber])
+  @@index([matchId, seq])
+}
+
+// ─── Predictions ─────────────────────────────────────────────────────────────
+
+model Prediction {
+  id            String   @id @default(uuid())
+  matchId       String
+  userId        String
+  inningsNumber Int
+  overNumber    Int
+  bucket        String
+
+  actualRuns    Int?
+  actualBucket  String?
+  points        Int      @default(0)
+  status        String   @default("pending")
+  locked        Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  match Match @relation(fields: [matchId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([matchId, userId, inningsNumber, overNumber])
+  @@index([matchId, overNumber])
+  @@index([userId])
+}
+
+// ─── Leaderboard ─────────────────────────────────────────────────────────────
+
+model LeaderboardEntry {
+  id                 String   @id @default(uuid())
+  matchId            String
+  userId             String
+  totalPoints        Int      @default(0)
+  correctPredictions Int      @default(0)
+  totalPredictions   Int      @default(0)
+  updatedAt          DateTime @updatedAt
+
+  match Match @relation(fields: [matchId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([matchId, userId])
+  @@index([matchId, totalPoints])
+}
+
+// ─── Chat ────────────────────────────────────────────────────────────────────
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  matchId   String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@index([matchId, createdAt])
+}
+
+// ─── AI Ask History ───────────────────────────────────────────────────────────
+
+model AskHistory {
+  id        String   @id @default(uuid())
+  matchId   String
+  userId    String
+  question  String
+  answer    String
+  createdAt DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@index([matchId])
+  @@index([userId])
+}

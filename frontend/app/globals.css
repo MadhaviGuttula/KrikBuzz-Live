@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #0a0f1e;
+  --navy-mid: #0d1526;
+  --navy-card: #111827;
+  --navy-border: #1e2d45;
+  --green-live: #22c55e;
+  --gold: #f59e0b;
+  --gold-light: #fcd34d;
+  --red-wicket: #ef4444;
+  --blue-accent: #3b82f6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: var(--navy);
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy-mid); }
+::-webkit-scrollbar-thumb { background: var(--navy-border); border-radius: 3px; }
+
+/* ── Animations ─────────────────────────────────────────────────────────── */
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes slide-in-top {
+  from { transform: translateY(-20px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes ball-pop {
+  0%   { transform: scale(0.5); opacity: 0; }
+  60%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.animate-live      { animation: pulse-green   2s   ease-in-out infinite; }
+.animate-slide-in  { animation: slide-in-right 0.3s ease-out; }
+.animate-fade-in   { animation: fade-in        0.4s ease-out; }
+.animate-ball-pop  { animation: ball-pop       0.4s ease-out; }
+.animate-slide-top { animation: slide-in-top  0.3s ease-out; }
+
+/* ── Cricket ball indicators ─────────────────────────────────────────────── */
+/* Tailwind v4 no longer supports @apply in plain CSS — use explicit values */
+.ball-six    { background-color: #9333ea; color: #fff; font-weight: 700; }
+.ball-four   { background-color: #3b82f6; color: #fff; font-weight: 700; }
+.ball-wicket { background-color: #dc2626; color: #fff; font-weight: 700; }
+.ball-dot    { background-color: #334155; color: #94a3b8; }
+.ball-single { background-color: #475569; color: #fff; }
+.ball-extra  { background-color: #ca8a04; color: #fff; }
+.ball-two    { background-color: #0d9488; color: #fff; }
+.ball-three  { background-color: #0891b2; color: #fff; }
+
+/* ── Card ────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--navy-card);
+  border: 1px solid var(--navy-border);
+  border-radius: 12px;
+}
+
+/* ── Inputs ──────────────────────────────────────────────────────────────── */
+.input-dark {
+  background: #0d1526;
+  border: 1px solid #1e2d45;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+  font-size: 0.875rem;
+}
+.input-dark:focus       { border-color: #3b82f6; }
+.input-dark::placeholder { color: #64748b; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+.btn-primary:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:disabled              { opacity: 0.5; cursor: not-allowed; }
+
+.btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0a0f1e;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+.btn-gold:hover:not(:disabled) { opacity: 0.9; }
+.btn-gold:disabled              { opacity: 0.5; cursor: not-allowed; }
+
+.btn-ghost {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid #1e2d45;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+.btn-ghost:hover { background: #111827; color: #e2e8f0; }
