@@ -73,7 +73,7 @@ export function useMatchSocket({
       setConnected(true);
       setReconnecting(false);
       // Update since query param so server sends missed balls
-      sock.io.opts.query = { matchid: matchId, since: String(lastSeqRef.current) };
+      sock.io.opts.query = { matchId: matchId, since: String(lastSeqRef.current) };
     });
 
     sock.on('ball', (data: Delivery & { score?: LiveScore; type?: string; deliveryId?: string; commentary?: string }) => {
