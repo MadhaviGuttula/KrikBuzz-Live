@@ -104,3 +104,30 @@ lib/
 - Swap `pubsub.ts` EventEmitter for `@socket.io/redis-adapter` to support multiple backend instances
 - Change `DATABASE_URL` to PostgreSQL for production
 - Add `REDIS_URL` for session/rate-limit state sharing
+## Data Model
+
+KrikBuzz uses PostgreSQL to store application data.
+
+Main entities:
+
+- **User:** Stores user details, email, password hash, and role.
+- **Match:** Stores match title, teams, format, and match status.
+- **Delivery:** Stores ball-by-ball match events, runs, wickets, and sequence number.
+- **Prediction:** Stores user predictions for match outcomes.
+- **ChatMessage:** Stores messages sent by users during a match.
+
+Relationships:
+- A user can make multiple predictions.
+- A match contains multiple deliveries.
+- A match can have multiple chat messages.
+- Users can participate in multiple matches.
+
+## Trade-offs
+
+- **PostgreSQL:** Chosen for reliable structured data storage and relationships.
+- **REST API:** Used for retrieving match information and handling user actions.
+- **Socket.IO:** Used for real-time match updates and chat.
+- **Next.js:** Used to build the frontend and provide a responsive user experience.
+- **Deployment:** Frontend and backend are hosted separately to simplify deployment and maintenance.
+
+These decisions keep the application modular and make future improvements easier.
