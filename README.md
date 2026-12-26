@@ -71,7 +71,7 @@ POST /api/matches/:id/simulate      (admin only)
 
 ## WebSocket
 
-Connect: `ws://localhost:4000/ws?matchid=demo&since=<lastSeq>`
+Connect: `ws://localhost:4000/ws?matchId=demo&since=<lastSeq>`
 
 Events emitted by server:
 - `ball`        — new delivery (includes score snapshot)
