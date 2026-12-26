@@ -48,7 +48,7 @@ export function useMatchSocket({
 
     const sock = io(WS_URL, {
       path: '/ws',
-      query: { matchid: matchId, since: String(lastSeqRef.current) },
+      query: { matchId: matchId, since: String(lastSeqRef.current) },
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,
