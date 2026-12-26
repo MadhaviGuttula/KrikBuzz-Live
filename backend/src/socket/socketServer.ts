@@ -51,7 +51,7 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
     // This is handled globally below.
 
     socket.on('disconnect', () => {
-      socket.leave(`match:${matchid}`);
+      socket.leave(`match:${matchId}`);
     });
   });
 
