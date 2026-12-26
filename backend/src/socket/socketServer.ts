@@ -16,15 +16,15 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   });
 
   io.on('connection', async (socket: Socket) => {
-    const { matchid, since } = socket.handshake.query as { matchid?: string; since?: string };
+    const { matchId, since } = socket.handshake.query as { matchId?: string; since?: string };
 
-    if (!matchid) {
+    if (!matchId) {
       socket.disconnect(true);
       return;
     }
 
     // Join match-specific room
-    socket.join(`match:${matchid}`);
+    socket.join(`match:${matchId}`);
 
     // ─── Missed-ball recovery ────────────────────────────────────────────────
     const sinceSeq = since ? parseInt(since, 10) : 0;
@@ -32,7 +32,7 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
       try {
         const missed = await prisma.delivery.findMany({
           where: {
-            match: { slug: matchid },
+            match: { slug: matchId },
             seq: { gt: sinceSeq },
           },
           orderBy: { seq: 'asc' },
